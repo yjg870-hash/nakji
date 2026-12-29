@@ -517,7 +517,7 @@ document.addEventListener('visibilitychange', () => {    // 전화가 오거나 
 });
 
 /* ---------- 그림 ---------- */
-const INK = '#2a1b17', SKIN = '#14100e', SKIN2 = '#33241d', ORG = '#ea5413', COOKED = '#f39a5c', CREAM = '#fff5e8', YEL = '#ffd23f';
+const INK = '#2a1b17', SKIN = '#14100e', SKIN2 = '#33241d', COOKED = '#f39a5c', CREAM = '#fff5e8', YEL = '#ffd23f';
 const cv = $('cv'), cx = cv.getContext('2d'), bg = document.createElement('canvas');
 let H = 800, S = 1;
 const cutY = () => H * .43;
@@ -568,12 +568,11 @@ function drawLeg(c, a, b, tx, dir, y, t, z) {
   }
   for (let u = 12; u < b; u += 9 + half(u) * .75) if (u > a + 4) {
     const h = half(u), X = tx + dir * u, Y = y + sway(u,t) + h * .52;
-    ell(c, X, Y, h * .34, h * .3); c.fillStyle = ORG; c.fill();
-    ell(c, X, Y, h * .13, h * .11); c.fillStyle = YEL; c.fill();
+    ell(c, X, Y, h * .28, h * .25); c.fillStyle = '#fff'; c.fill();          // 캐릭터처럼 흰 빨판
   }
   c.restore();
 }
-/* 불끈낙지 붓글씨 낙지(브랜드 로고 그림). 빨간 바탕에서 잘 보이게 크림색 테두리만 둘렀습니다. */
+/* 불끈낙지 캐릭터(4면도 3번 앞모습). 빨간 바탕에서 잘 보이게 크림색 테두리만 둘렀습니다. */
 const art = document.createElement('canvas'), logo = new Image();
 const logoReady = new Promise(res => { logo.onload = () => {
   const w = art.width = 1060, h = art.height = 860, c = art.getContext('2d');
@@ -581,7 +580,7 @@ const logoReady = new Promise(res => { logo.onload = () => {
   c.globalCompositeOperation = 'source-in'; c.fillStyle = CREAM; c.fillRect(0,0,w,h);
   c.globalCompositeOperation = 'source-over'; c.drawImage(logo, 30, 30, 1000, 800); res();
 }; logo.onerror = res; });
-logo.src = 'logo.svg';
+logo.src = 'nakji.png';
 function octo(c, w) { if (art.width > 999) c.drawImage(art, -w / 2, -w * .4057, w, w * .8113); }   // 가운데가 (0,0)
 function arm(c, pts, w, col = COOKED) {
   const go = () => { c.beginPath(); c.moveTo(pts[0],pts[1]); for (let i = 2; i < pts.length; i += 4) c.quadraticCurveTo(pts[i],pts[i+1],pts[i+2],pts[i+3]); };
