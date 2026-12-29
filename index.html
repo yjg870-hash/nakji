@@ -338,7 +338,7 @@ function tone(f0, f1, dur, type, vol, at = 0) {
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
   o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur);
 }
-/* ---------- 노래: "불끈" (2분, song.mp3). 아래 악보는 노래 파일을 못 받았을 때 쓰는 반주입니다 ---------- */
+/* ---------- 노래: "불끈, 네온처럼" (2분, neon.mp3). 아래 악보는 노래 파일을 못 받았을 때 쓰는 반주입니다 ---------- */
 const BPM = 144, STEP = 60 / BPM / 4, BARS = 72;       // 72마디 = 딱 2분
 function band(ac, out) {                                // 악기 준비. 돌려주는 함수가 16분음표 하나씩 연주
   const G = (v, to) => { const n = ac.createGain(); n.gain.value = v; n.connect(to); return n; };
@@ -404,14 +404,14 @@ function band(ac, out) {                                // 악기 준비. 돌려
   };
 }
 let songBuf = null;
-const songFile = fetch('song.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+const songFile = fetch('neon.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
 async function loadSong() {
   try { return songBuf ??= await ac.decodeAudioData((await songFile).slice(0)); } catch { return null; }
 }
 let music = 0;
 function playMusic() {               // 화면을 처음 누른 뒤부터 계속 이어짐
   if (muted || !ac || music) return;
-  const out = ac.createGain(); out.gain.value = .75; out.connect(ac.destination);
+  const out = ac.createGain(); out.gain.value = .65; out.connect(ac.destination);
   const me = music = { stop() { clearInterval(me.timer); try { me.src?.stop(); } catch {} out.disconnect(); music = 0; } };
   loadSong().then(buf => {              // 노래(목소리 포함). 파일을 못 받으면 반주만 바로 만들어 연주
     if (music !== me) return;
