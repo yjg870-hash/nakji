@@ -73,7 +73,7 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
 #mute svg{width:26px;height:26px;display:block;margin:auto}
 #over{background:rgba(42,27,23,.72);gap:12px}
 #over .big{color:var(--yellow);font-size:66px;line-height:1;text-align:center;text-shadow:0 5px 0 var(--ink)}
-#why{color:#fff;text-align:center;font-weight:700;margin:-6px 0 0}
+#why{word-break:keep-all;color:#fff;text-align:center;font-weight:700;margin:-6px 0 0}
 .score{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;padding:10px 6px}
 .score div{font-size:13px;font-weight:700}
 .score .num{display:block;font-size:28px;line-height:1.15}
@@ -91,6 +91,8 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
 .apps svg{width:46px;height:46px;border-radius:12px;display:block}
 #shareTip{margin:8px 0 0;font-size:14px;text-align:center;font-weight:700}
 #shareBox .link{font-size:16px;font-weight:700}#shareClose{color:#fff}
+#more{flex:none;margin:4px 6px 0 0;font-weight:900;font-size:16px;background:#ffe9c9;border-radius:10px}
+#allBox{z-index:7;background:rgba(42,27,23,.92);gap:14px}#allBox .main{flex:none}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -121,8 +123,8 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
     <h1>불끈! 낙지 자르기</h1>
     <div class="art"></div>
     <button class="main" id="play">게임 시작</button>
-    <div class="boards"><div class="panel rank"><h2>순위 기록 <span id="homeMe"></span></h2><ol id="homeList"></ol></div><div class="panel prize"><h2>상품권</h2><ol class="prizes"></ol></div></div>
-    <p class="claim">달성하고 <b>SNS 공유</b>, <b>직원에게 보여주면</b> 바로 증정!<br>기록을 깰 때마다 가장 높은 상품 1개를 또 드려요</p>
+    <div class="boards"><div class="panel rank"><h2>순위 기록 <span id="homeMe"></span></h2><ol id="homeList"></ol><button id="more" type="button">더보기</button></div><div class="panel prize"><h2>상품권</h2><ol class="prizes"></ol></div></div>
+    <p class="claim">번호당 <b>10번</b> 도전, <b>최고 기록 상품 1개</b> 증정!<br>10번 다 하고 <b>SNS 공유</b> 후 <b>직원에게 보여주세요</b></p>
     <button class="link" id="switch">다른 번호로 하기</button>
   </section>
 
@@ -135,7 +137,7 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
       <div>최고 기록<span class="num" id="sBest"></span></div>
     </div>
     <div class="boards"><div class="panel rank"><h2>순위 기록 <span id="overMe"></span></h2><ol id="overList"></ol></div><div class="panel prize"><h2>상품권</h2><ol class="prizes"></ol></div></div>
-    <p class="claim">달성하고 <b>SNS 공유</b>, <b>직원에게 보여주면</b> 바로 증정!<br>기록을 깰 때마다 가장 높은 상품 1개를 또 드려요</p>
+    <p class="claim">번호당 <b>10번</b> 도전, <b>최고 기록 상품 1개</b> 증정!<br>10번 다 하고 <b>SNS 공유</b> 후 <b>직원에게 보여주세요</b></p>
     <div class="row"><button class="sub" id="goHome">메인</button><button class="sub" id="share">공유하기</button><button class="main" id="again">다시 하기</button></div>
   </section>
 
@@ -153,6 +155,11 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
     <button class="link" id="shareClose">닫기</button>
   </section>
 
+  <section class="screen" id="allBox" role="dialog" aria-label="전체 순위">
+    <div class="panel rank"><h2>전체 순위 <span id="allMe"></span></h2><ol id="allList"></ol></div>
+    <button class="main" id="allClose">닫기</button>
+  </section>
+
   <button id="mute" aria-label="소리 끄기"></button>
   <div id="demo" hidden>체험판: 기록이 이 기기에만 저장돼요</div>
 </div>
@@ -164,6 +171,9 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzbcFzNgKlOYuaLwLcvj9eR
 
 /* ===== 단계별 상품권: 바꿀 때는 Code.gs의 PRIZES도 같이 바꿔 주세요. ===== */
 const PRIZES = [[50,'10만원'], [45,'5만원'], [40,'3만원'], [35,'3천원'], [30,'1천원']];
+
+/* ===== 번호 하나당 할 수 있는 횟수: 바꿀 때는 Code.gs의 PLAYS와 위쪽 안내문(번호당 10번)도 같이 바꿔 주세요. ===== */
+const PLAYS = 10;
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -179,8 +189,8 @@ const local = {   // 체험판: 이 기기에만 저장
     const all = this.db().filter(p => p.best > 0).sort((a,b) => b.best - a.best || a.at - b.at);
     const mine = this.db().find(p => p.token === token), i = all.findIndex(p => p.token === token);
     all.forEach((p, n) => p.rank = n && all[n - 1].best === p.best ? all[n - 1].rank : n + 1);
-    return { ok:true, total:all.length, top:all.slice(0,100).map(p => ({ nick:p.nick, best:p.best, rank:p.rank })),
-      me: mine ? { nick:mine.nick, best:mine.best, rank:i < 0 ? 0 : all[i].rank, pos:i + 1 } : null };
+    return { ok:true, total:all.length, top:all.map(p => ({ nick:p.nick, best:p.best, rank:p.rank })),
+      me: mine ? { nick:mine.nick, best:mine.best, rank:i < 0 ? 0 : all[i].rank, pos:i + 1, left:Math.max(0, PLAYS - (mine.plays || 0)) } : null };
   },
   register(d){
     const db = this.db(), key = d.phone;
@@ -190,7 +200,13 @@ const local = {   // 체험판: 이 기기에만 저장
     store.set('nakji.demo', db);
     return { ...this.board(p.token), token:p.token };
   },
-  start(){ return { ok:true, gameId:'demo' }; },
+  start(d){
+    const db = this.db(), p = db.find(p => p.token === d.token);
+    if (!p) return { ok:false, code:'NO_PLAYER' };
+    if ((p.plays || 0) >= PLAYS) return { ok:false, code:'LIMIT' };
+    p.plays = (p.plays || 0) + 1; store.set('nakji.demo', db);
+    return { ok:true, gameId:'demo' };
+  },
   finish(d){
     const db = this.db(), p = db.find(p => p.token === d.token);
     if (!p) return { ok:false, code:'NO_PLAYER' };
@@ -225,15 +241,23 @@ function row(rank, p, mine) {
   }
   return li;
 }
+function drawLeft(m) {      // 남은 횟수를 버튼에 표시. m이 없으면(기록 없이 하기) 제한 없음
+  const end = !!m && m.left < 1;
+  $('play').disabled = $('again').disabled = end;
+  $('play').textContent = !m ? '게임 시작' : end ? `${PLAYS}번 도전 끝!` : `게임 시작 (${m.left}번 남음)`;
+  $('again').textContent = end ? '도전 끝!' : '다시 하기';
+}
+const HOME_TOP = 10;
 function drawBoard(where, b) {
-  const list = where + 'List';
+  const list = where + 'List', top = where === 'home' ? (b.top || []).slice(0, HOME_TOP) : b.top;   // 메인은 10등까지, 나머지는 더보기
   if (!b.ok) { msg(list, b.error || '기록을 불러오지 못했어요.'); $(where + 'Me').textContent = ''; return; }
+  drawLeft(b.me);
   const got = b.me ? PRIZES.findIndex(p => b.me.best >= p[0]) : -1;
   document.querySelectorAll('.prizes li').forEach((li, i) => li.classList.toggle('got', i % PRIZES.length === got));
   $(where + 'Me').textContent = b.me ? (b.me.rank ? `${b.me.nick} ${b.me.rank}위 / ${b.total}명` : b.me.nick) : '';
-  if (!b.top.length) return msg(list, '아직 기록이 없어요. 첫 1위에 도전하세요!');
-  const mineAt = b.me ? b.me.pos : 0, rows = b.top.map((p,i) => row(p.rank, p, i + 1 === mineAt));
-  if (mineAt > b.top.length) {
+  if (!top.length) return msg(list, '아직 기록이 없어요. 첫 1위에 도전하세요!');
+  const mineAt = b.me ? b.me.pos : 0, rows = top.map((p,i) => row(p.rank, p, i + 1 === mineAt));
+  if (mineAt > top.length) {
     const gap = document.createElement('li'); gap.className = 'gap'; gap.textContent = '⋯';
     rows.push(gap, row(b.me.rank, b.me, true));
   }
@@ -242,13 +266,19 @@ function drawBoard(where, b) {
 }
 async function goHome(board) {
   show('home');
-  $('switch').textContent = me ? '다른 번호로 하기' : '번호 등록하고 기록 남기기';
+  drawLeft(null); $('switch').textContent = me ? '다른 번호로 하기' : '번호 등록하고 기록 남기기';
   if (!board) { msg('homeList', '기록을 불러오는 중…'); board = await api('board', { token:me?.token }); }
   drawBoard('home', board);
 }
 for (const ol of document.querySelectorAll('.prizes')) ol.append(...PRIZES.map(([at, won]) => {
   const li = document.createElement('li'), b = document.createElement('span'); b.className = 'num'; b.textContent = won; li.append(at + '단계', b); return li;
 }));
+$('more').onclick = async () => {       // 지금까지 한 사람 모두
+  $('allBox').classList.add('on'); $('allMe').textContent = ''; msg('allList', '기록을 불러오는 중…');
+  drawBoard('all', await api('board', { token:me?.token, all:true }));
+  $('allList').querySelector('.me')?.scrollIntoView({ block:'nearest' });
+};
+$('allClose').onclick = () => $('allBox').classList.remove('on');
 function forget() { me = null; store.del('nakji.me'); show('reg'); }
 
 $('phone').addEventListener('input', e => {
@@ -383,12 +413,24 @@ function nextLeg(t, delay) {
   g.leg = { n, v:speedAt(n), z:zoneAt(n), t0:t + delay, dir: n <= 3 ? (n % 2 ? 1 : -1) : Math.random() < .5 ? 1 : -1 };
   g.state = 'run';
 }
-function startGame() {
-  if (g.state === 'run' || g.state === 'fail') return;
+async function startGame() {
+  if (g.state === 'run' || g.state === 'fail' || g.wait) return;
   audio();
+  ticket = null;
+  if (me) {      // 횟수는 시작할 때 서버에서 셈. 연결이 안 되면 게임을 시작하지 않아 횟수도 아낌
+    const btn = $(screen === 'over' ? 'again' : 'play'), label = btn.textContent, at = screen, req = Date.now().toString(36) + Math.random().toString(36).slice(2);
+    g.wait = true; btn.disabled = true; btn.textContent = '준비 중…';
+    let s = await api('start', { token:me.token, req });
+    if (s.code === 'NET') s = await api('start', { token:me.token, req });
+    g.wait = false; btn.disabled = false; btn.textContent = label;
+    if (screen !== at) return;
+    if (s.code === 'NO_PLAYER') { forget(); $('err').textContent = '등록 정보가 없어요. 다시 등록해 주세요.'; return; }
+    if (s.code === 'LIMIT') return goHome();
+    if (!s.ok) { btn.textContent = '연결 실패, 다시 누르기'; return; }
+    ticket = s;
+  }
   Object.assign(g, { cuts:0, taps:[], falling:[], pan:[], bits:[], back:null, pop:null, shake:0 });
   $('stage').textContent = '0단계'; $('hint').style.visibility = '';
-  ticket = me ? api('start', { token:me.token }) : null;
   show('game'); nextLeg(performance.now(), 900);
 }
 function tap(t) {
@@ -417,9 +459,11 @@ async function gameOver() {
   const cuts = g.cuts, set = (now, rank, best) => { $('sNow').textContent = now; $('sRank').textContent = rank; $('sBest').textContent = best; };
   set(cuts + '단계', me ? '…' : '-', me ? '…' : '-'); $('overMe').textContent = ''; msg('overList', '기록을 불러오는 중…');
   if (!me) return drawBoard('over', await api('board'));
-  const s = await ticket;
-  let r = s.ok ? await api('finish', { token:me.token, gameId:s.gameId, stage:cuts, taps:g.taps }) : s;
-  if (r.code === 'NET' && s.ok) r = await api('finish', { token:me.token, gameId:s.gameId, stage:cuts, taps:g.taps });
+  const sent = { token:me.token, gameId:ticket.gameId, stage:cuts, taps:g.taps }, why = $('why').textContent;
+  $('again').disabled = true;                              // 저장이 끝난 뒤에 다음 판
+  let r = await api('finish', sent);
+  for (let i = 0; i < 2 && r.code === 'NET'; i++) r = await api('finish', sent);
+  $('again').disabled = false;
   if (r.code === 'NO_PLAYER') { forget(); $('err').textContent = '등록 정보가 없어요. 다시 등록해 주세요.'; return; }
   if (screen !== 'over') return;
   if (!r.ok) {
@@ -427,7 +471,10 @@ async function gameOver() {
     return drawBoard('over', await api('board', { token:me.token }));
   }
   set(cuts + '단계', r.me.rank ? r.me.rank + '위' : '-', r.me.best + '단계');
-  if (r.won) $('why').textContent = `${r.won} 상품권 달성! 공유하고 직원에게 보여주세요`;
+  const won = PRIZES.find(p => r.me.best >= p[0]), left = r.me.left;
+  $('why').textContent = left < 1
+    ? (won ? `${PLAYS}번 끝! ${won[1]} 상품권 당첨! 직원에게 보여주세요` : `${PLAYS}번 도전 끝! 최고 기록은 ${r.me.best}단계예요`)
+    : (won ? `지금까지 ${won[1]} 상품권! ${left}번 더 할 수 있어요` : `${why} ${left}번 남았어요`);
   result.rank = r.me.best === cuts ? r.me.rank : 0;       // 최고 기록을 낸 판에만 순위를 사진에 넣음
   drawBoard('over', r);
 }
