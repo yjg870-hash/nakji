@@ -122,7 +122,7 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
     <div class="art"></div>
     <button class="main" id="play">게임 시작</button>
     <div class="boards"><div class="panel rank"><h2>순위 기록 <span id="homeMe"></span></h2><ol id="homeList"></ol></div><div class="panel prize"><h2>상품권</h2><ol class="prizes"></ol></div></div>
-    <p class="claim">달성하고 <b>SNS 공유</b>, <b>직원에게 보여주면</b> 바로 증정!</p>
+    <p class="claim">달성하고 <b>SNS 공유</b>, <b>직원에게 보여주면</b> 바로 증정!<br>기록을 깰 때마다 가장 높은 상품 1개를 또 드려요</p>
     <button class="link" id="switch">다른 번호로 하기</button>
   </section>
 
@@ -135,7 +135,7 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
       <div>최고 기록<span class="num" id="sBest"></span></div>
     </div>
     <div class="boards"><div class="panel rank"><h2>순위 기록 <span id="overMe"></span></h2><ol id="overList"></ol></div><div class="panel prize"><h2>상품권</h2><ol class="prizes"></ol></div></div>
-    <p class="claim">달성하고 <b>SNS 공유</b>, <b>직원에게 보여주면</b> 바로 증정!</p>
+    <p class="claim">달성하고 <b>SNS 공유</b>, <b>직원에게 보여주면</b> 바로 증정!<br>기록을 깰 때마다 가장 높은 상품 1개를 또 드려요</p>
     <div class="row"><button class="sub" id="goHome">메인</button><button class="sub" id="share">공유하기</button><button class="main" id="again">다시 하기</button></div>
   </section>
 
@@ -228,7 +228,8 @@ function row(rank, p, mine) {
 function drawBoard(where, b) {
   const list = where + 'List';
   if (!b.ok) { msg(list, b.error || '기록을 불러오지 못했어요.'); $(where + 'Me').textContent = ''; return; }
-  document.querySelectorAll('.prizes li').forEach((li, i) => li.classList.toggle('got', !!b.me && b.me.best >= PRIZES[i % PRIZES.length][0]));
+  const got = b.me ? PRIZES.findIndex(p => b.me.best >= p[0]) : -1;
+  document.querySelectorAll('.prizes li').forEach((li, i) => li.classList.toggle('got', i % PRIZES.length === got));
   $(where + 'Me').textContent = b.me ? (b.me.rank ? `${b.me.nick} ${b.me.rank}위 / ${b.total}명` : b.me.nick) : '';
   if (!b.top.length) return msg(list, '아직 기록이 없어요. 첫 1위에 도전하세요!');
   const mineAt = b.me ? b.me.pos : 0, rows = b.top.map((p,i) => row(p.rank, p, i + 1 === mineAt));
@@ -426,8 +427,7 @@ async function gameOver() {
     return drawBoard('over', await api('board', { token:me.token }));
   }
   set(cuts + '단계', r.me.rank ? r.me.rank + '위' : '-', r.me.best + '단계');
-  const won = PRIZES.find(p => cuts >= p[0]);
-  if (won) $('why').textContent = `${won[1]} 상품권 달성! SNS에 공유하고 직원에게 보여주세요.`;
+  if (r.won) $('why').textContent = `${r.won} 상품권 달성! 공유하고 직원에게 보여주세요`;
   result.rank = r.me.best === cuts ? r.me.rank : 0;       // 최고 기록을 낸 판에만 순위를 사진에 넣음
   drawBoard('over', r);
 }
