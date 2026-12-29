@@ -313,8 +313,24 @@ function drawMute() {
     : '<path d="M16 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13" fill="none" stroke="currentColor" stroke-width="2.4"/>'}</svg>`;
   $('mute').setAttribute('aria-label', muted ? '소리 켜기' : '소리 끄기');
 }
-$('mute').onclick = () => { muted = !muted; store.set('nakji.mute', muted); drawMute(); if (muted && music) music.stop(); };
-function audio() { try { ac ??= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); } catch {} }
+$('mute').onclick = () => { muted = !muted; store.set('nakji.mute', muted); drawMute(); if (muted) { if (music) music.stop(); quiet?.pause(); } };
+/* 아이폰은 무음 모드면 게임 소리를 막습니다. 영상, 음악 앱처럼 "재생용 소리"로 알려서 들리게 합니다.
+   그 기능이 없는 예전 아이폰에서는 소리 없는 파일을 함께 틀어 같은 효과를 냅니다. */
+const oldIOS = !navigator.audioSession && (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+let quiet = null;
+function unlock() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+  if (!oldIOS) return;
+  if (!quiet) {
+    const n = 4000, d = new DataView(new ArrayBuffer(44 + n)), w = (at, t) => [...t].forEach((c, i) => d.setUint8(at + i, c.charCodeAt(0)));
+    w(0, 'RIFF'); d.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
+    d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); w(36, 'data'); d.setUint32(40, n, true);
+    for (let i = 0; i < n; i++) d.setUint8(44 + i, 128);
+    quiet = new Audio(URL.createObjectURL(new Blob([d.buffer], { type:'audio/wav' }))); quiet.loop = true; quiet.setAttribute('playsinline', '');
+  }
+  if (quiet.paused) quiet.play().catch(() => {});
+}
+function audio() { try { unlock(); ac ??= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); } catch {} }
 function tone(f0, f1, dur, type, vol, at = 0) {
   if (muted || !ac) return;
   const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
@@ -395,12 +411,12 @@ async function loadSong() {
 let music = 0;
 function playMusic() {               // 화면을 처음 누른 뒤부터 계속 이어짐
   if (muted || !ac || music) return;
-  const out = ac.createGain(); out.gain.value = .32; out.connect(ac.destination);
+  const out = ac.createGain(); out.gain.value = .75; out.connect(ac.destination);
   const me = music = { stop() { clearInterval(me.timer); try { me.src?.stop(); } catch {} out.disconnect(); music = 0; } };
   loadSong().then(buf => {              // 노래(목소리 포함). 파일을 못 받으면 반주만 바로 만들어 연주
     if (music !== me) return;
     if (buf) { const s = me.src = ac.createBufferSource(); s.buffer = buf; s.loop = true; s.loopEnd = Math.min(120, buf.duration); s.connect(out); return s.start(); }
-    const play = band(ac, out); let n = 0, next = ac.currentTime + .1;
+    out.gain.value = .32; const play = band(ac, out); let n = 0, next = ac.currentTime + .1;
     me.timer = setInterval(() => {
       if (ac.state !== 'running') return;
       if (next < ac.currentTime) next = ac.currentTime + .05;
@@ -408,7 +424,7 @@ function playMusic() {               // 화면을 처음 누른 뒤부터 계속
     }, 60);
   });
 }
-for (const e of ['pointerup', 'click']) addEventListener(e, () => { if (!muted) { audio(); playMusic(); } });
+for (const e of ['pointerup', 'touchend', 'click']) addEventListener(e, () => { if (!muted) { audio(); playMusic(); } });
 const snip = n => { tone(2600, 900, .05, 'square', .12); tone(3400, 1500, .05, 'square', .1, .05); tone(420 + Math.min(n, 24) * 22, 640 + Math.min(n, 24) * 30, .14, 'triangle', .25, .07); };
 const boo = () => { tone(330, 80, .5, 'sawtooth', .16); tone(240, 60, .6, 'square', .08, .06); };
 
@@ -495,6 +511,7 @@ $('cv').addEventListener('pointerdown', e => { e.preventDefault(); tap(e.timeSta
 addEventListener('keydown', e => { if (e.code === 'Space' && screen === 'game') { e.preventDefault(); if (!e.repeat) tap(e.timeStamp || performance.now()); } });
 document.addEventListener('visibilitychange', () => {    // 전화가 오거나 화면을 벗어났다 오면 그 다리부터 다시
   if (ac) document.hidden ? ac.suspend() : ac.resume();
+  if (quiet) document.hidden ? quiet.pause() : muted || quiet.play().catch(() => {});
   if (document.hidden) { if (g.state === 'run') g.state = 'pause'; }
   else if (g.state === 'pause') nextLeg(performance.now(), 1200);
 });
