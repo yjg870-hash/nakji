@@ -28,7 +28,7 @@ h1{margin:0;text-align:center;color:#fff;font-size:clamp(38px,12.5vw,58px);line-
 .brand{text-align:center;color:var(--yellow);font-weight:900;font-size:15px;margin:2px 0}
 .art{flex:0 0 29%}
 #reg .art{flex-basis:22%}
-@media(max-height:760px){#reg .art{flex-basis:12%}#reg .panel{padding:10px 14px 4px}#reg .f{margin-bottom:6px}#reg .f input{height:44px}#reg .agree{margin:0}#reg .main{padding:13px}}
+@media(max-height:760px){#home .art{flex-basis:16%}#home .main{padding:12px;margin-bottom:14px}#reg .art{flex-basis:12%}#reg .panel{padding:10px 14px 4px}#reg .f{margin-bottom:6px}#reg .f input{height:44px}#reg .agree{margin:0}#reg .main{padding:13px}}
 .panel{background:var(--cream);border:4px solid var(--ink);border-radius:20px;padding:14px 16px}
 button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:0;background:none}
 button:focus-visible,input:focus-visible{outline:3px solid #1a66ff;outline-offset:2px}
@@ -46,10 +46,15 @@ label.f input{display:block;width:100%;margin-top:4px;height:48px;font:700 18px 
 .err{color:#b00020;font-weight:700;font-size:14px;margin:0 0 6px}
 .err:empty{display:none}
 .rank{flex:1 1 0;display:flex;flex-direction:column;min-height:120px;padding:10px 6px 6px 12px}
-.rank h2{margin:0 6px 6px 0;font-size:22px;display:flex;justify-content:space-between;align-items:baseline}
+.boards{flex:1 1 0;display:flex;gap:8px;min-height:120px}
+.prize{flex:0 0 108px;padding:10px 6px 6px;overflow-y:auto}.prize h2{margin:0 0 6px;font-size:20px;text-align:center}
+.prize li{display:block;text-align:center;padding:4px 2px;font-size:13px;line-height:1.25}.prize .num{display:block;font-size:20px;color:var(--red)}.prize li.got{background:var(--yellow)}
+@media(max-height:760px){.prize li{display:flex;justify-content:space-between;align-items:center;padding:4px 1px;font-size:11px;white-space:nowrap}.prize .num{font-size:15px}.prize h2{margin-bottom:2px}}
+.claim{margin:8px 0 0;background:var(--ink);color:#fff;border-radius:12px;padding:7px 8px;font-size:min(13px,3.45vw);font-weight:700;text-align:center;line-height:1.4;white-space:nowrap}.claim b{color:var(--yellow);font-weight:900}#over .claim{margin:0}
+.rank h2{flex-wrap:wrap;margin:0 6px 6px 0;font-size:22px;display:flex;justify-content:space-between;align-items:baseline}
 .rank h2 span{font:700 13px 'Noto Sans KR',sans-serif}
 ol{list-style:none;margin:0;padding:0 6px 0 0;overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
-li{display:grid;grid-template-columns:44px 1fr auto;align-items:center;padding:7px 8px;border-radius:10px;font-weight:700}
+li{display:grid;grid-template-columns:38px 1fr auto;align-items:center;padding:7px 5px;border-radius:10px;font-weight:700}
 li+li{margin-top:2px}
 li .num{font-size:20px}
 li .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -95,7 +100,7 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
   <div id="hud"><div id="stage" class="num">0단계</div><div id="hint">노란 부분이 가위에 오면 화면을 누르세요</div></div>
 
   <section class="screen" id="reg">
-    <p class="brand">불끈낙지보쌈</p>
+    <p class="brand">불끈낙지보쌈 송정점</p>
     <h1>불끈! 낙지 자르기</h1>
     <div class="art"></div>
     <form class="panel" id="form" novalidate>
@@ -103,7 +108,7 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
         <input id="nick" maxlength="8" autocomplete="off" placeholder="2~8글자"></label>
       <label class="f" for="phone">휴대폰 번호 (다른 손님에게 안 보여요)
         <input id="phone" type="tel" inputmode="numeric" maxlength="13" autocomplete="tel-national" placeholder="010-0000-0000"></label>
-      <p class="how"><b>개인정보 수집 안내</b> 불끈낙지보쌈이 게임 기록 확인을 위해 휴대폰 번호와 닉네임을 받아요. 게임 운영이 끝나면 삭제해요. 동의하지 않으셔도 되고, 그때는 기록 없이 게임만 할 수 있어요.</p>
+      <p class="how"><b>개인정보 수집 안내</b> 불끈낙지보쌈이 게임 기록과 상품 확인을 위해 휴대폰 번호와 닉네임을 받아요. 게임 운영이 끝나면 삭제해요. 동의하지 않으셔도 되고, 그때는 기록 없이 게임만 할 수 있어요.</p>
       <label class="agree" for="agree"><input id="agree" type="checkbox"><span>만 14세 이상이고, 위 내용에 동의해요</span></label>
       <p class="err" id="err" role="alert"></p>
       <button class="main" id="join">등록하고 시작</button>
@@ -112,11 +117,12 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
   </section>
 
   <section class="screen" id="home">
-    <p class="brand">불끈낙지보쌈</p>
+    <p class="brand">불끈낙지보쌈 송정점</p>
     <h1>불끈! 낙지 자르기</h1>
     <div class="art"></div>
     <button class="main" id="play">게임 시작</button>
-    <div class="panel rank"><h2>순위 기록 <span id="homeMe"></span></h2><ol id="homeList"></ol></div>
+    <div class="boards"><div class="panel rank"><h2>순위 기록 <span id="homeMe"></span></h2><ol id="homeList"></ol></div><div class="panel prize"><h2>상품권</h2><ol class="prizes"></ol></div></div>
+    <p class="claim">달성하고 <b>SNS 공유</b>, <b>직원에게 보여주면</b> 바로 증정!</p>
     <button class="link" id="switch">다른 번호로 하기</button>
   </section>
 
@@ -128,7 +134,8 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
       <div>내 순위<span class="num hot" id="sRank"></span></div>
       <div>최고 기록<span class="num" id="sBest"></span></div>
     </div>
-    <div class="panel rank"><h2>순위 기록 <span id="overMe"></span></h2><ol id="overList"></ol></div>
+    <div class="boards"><div class="panel rank"><h2>순위 기록 <span id="overMe"></span></h2><ol id="overList"></ol></div><div class="panel prize"><h2>상품권</h2><ol class="prizes"></ol></div></div>
+    <p class="claim">달성하고 <b>SNS 공유</b>, <b>직원에게 보여주면</b> 바로 증정!</p>
     <div class="row"><button class="sub" id="goHome">메인</button><button class="sub" id="share">공유하기</button><button class="main" id="again">다시 하기</button></div>
   </section>
 
@@ -154,6 +161,9 @@ li.msg{display:block;text-align:center;padding:22px 8px;font-weight:700}
 {
 /* ===== 설정: 구글 앱스 스크립트 웹앱 주소를 넣으면 모든 손님의 기록이 함께 저장됩니다. 비워 두면 체험판입니다. ===== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbzbcFzNgKlOYuaLwLcvj9eRm-QPBgFgIZebyDplumPwryzsthckdTvfX_4-UosranTLuw/exec';
+
+/* ===== 단계별 상품권: 바꿀 때는 Code.gs의 PRIZES도 같이 바꿔 주세요. ===== */
+const PRIZES = [[50,'10만원'], [45,'5만원'], [40,'3만원'], [35,'3천원'], [30,'1천원']];
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -218,6 +228,7 @@ function row(rank, p, mine) {
 function drawBoard(where, b) {
   const list = where + 'List';
   if (!b.ok) { msg(list, b.error || '기록을 불러오지 못했어요.'); $(where + 'Me').textContent = ''; return; }
+  document.querySelectorAll('.prizes li').forEach((li, i) => li.classList.toggle('got', !!b.me && b.me.best >= PRIZES[i % PRIZES.length][0]));
   $(where + 'Me').textContent = b.me ? (b.me.rank ? `${b.me.nick} ${b.me.rank}위 / ${b.total}명` : b.me.nick) : '';
   if (!b.top.length) return msg(list, '아직 기록이 없어요. 첫 1위에 도전하세요!');
   const mineAt = b.me ? b.me.pos : 0, rows = b.top.map((p,i) => row(p.rank, p, i + 1 === mineAt));
@@ -234,6 +245,9 @@ async function goHome(board) {
   if (!board) { msg('homeList', '기록을 불러오는 중…'); board = await api('board', { token:me?.token }); }
   drawBoard('home', board);
 }
+for (const ol of document.querySelectorAll('.prizes')) ol.append(...PRIZES.map(([at, won]) => {
+  const li = document.createElement('li'), b = document.createElement('span'); b.className = 'num'; b.textContent = won; li.append(at + '단계', b); return li;
+}));
 function forget() { me = null; store.del('nakji.me'); show('reg'); }
 
 $('phone').addEventListener('input', e => {
@@ -268,7 +282,7 @@ function drawMute() {
     : '<path d="M16 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13" fill="none" stroke="currentColor" stroke-width="2.4"/>'}</svg>`;
   $('mute').setAttribute('aria-label', muted ? '소리 켜기' : '소리 끄기');
 }
-$('mute').onclick = () => { muted = !muted; store.set('nakji.mute', muted); drawMute(); };
+$('mute').onclick = () => { muted = !muted; store.set('nakji.mute', muted); drawMute(); if (muted && music) music.stop(); };
 function audio() { try { ac ??= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); } catch {} }
 function tone(f0, f1, dur, type, vol, at = 0) {
   if (muted || !ac) return;
@@ -277,6 +291,80 @@ function tone(f0, f1, dur, type, vol, at = 0) {
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
   o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur);
 }
+/* ---------- 배경음: "불끈" (2분, 직접 만든 곡. 파일 없이 소리를 바로 만들어 냅니다) ---------- */
+const BPM = 128, STEP = 60 / BPM / 4, BARS = 64;       // 64마디 = 딱 2분
+function band(ac, out) {                                // 악기 준비. 돌려주는 함수가 16분음표 하나씩 연주
+  const G = (v, to) => { const n = ac.createGain(); n.gain.value = v; n.connect(to); return n; };
+  const F = (type, f, q, to) => { const n = ac.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; n.connect(to); return n; };
+  const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.connect(out);
+  const drums = G(.9, comp), duck = G(1, comp), dirt = ac.createWaveShaper();
+  dirt.curve = Float32Array.from({ length:257 }, (_, i) => Math.tanh((i / 128 - 1) * 3)); dirt.connect(F('highpass', 45, .7, G(.3, duck)));
+  const echo = ac.createDelay(1), fb = G(.32, echo); echo.delayTime.value = STEP * 3; echo.connect(fb); echo.connect(G(.35, duck));
+  const noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), nd = noise.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  const env = (t, v, a, d, to) => { const n = G(0, to); n.gain.setValueAtTime(.0001, t); n.gain.linearRampToValueAtTime(v, t + a); n.gain.exponentialRampToValueAtTime(.0001, t + a + d); return n; };
+  const osc = (type, f, t, d, to, det = 0) => { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); o.detune.value = det; o.connect(to); o.start(t); o.stop(t + d + .03); return o; };
+  const hiss = (t, d, v, type, f, q) => { const s = ac.createBufferSource(); s.buffer = noise; s.connect(F(type, f, q, env(t, v, .002, d, drums))); s.start(t, Math.random() * .5, d + .03); };
+  const kick = t => { osc('sine', 260, t, .32, env(t, .62, .002, .34, drums)).frequency.exponentialRampToValueAtTime(48, t + .055); hiss(t, .012, .35, 'highpass', 2500, 1); duck.gain.setValueAtTime(.3, t); duck.gain.linearRampToValueAtTime(1, t + .2); };
+  const clap = (t, v = .5) => { for (const d of [0,.011,.024]) hiss(t + d, .05, v * .6, 'bandpass', 1500, 1); hiss(t + .03, .16, v, 'bandpass', 1900, .8); };
+  const snipHit = t => { hiss(t, .03, .3, 'highpass', 6000, 3); hiss(t + .07, .04, .35, 'highpass', 7500, 3); };
+  const bass = (t, m, d, bite = 1) => { const f = F('lowpass', 180, 6, env(t, .55, .004, d, dirt)); f.frequency.setValueAtTime(2200 * bite + 200, t); f.frequency.exponentialRampToValueAtTime(380, t + d); osc('sawtooth', hz(m), t, d, f); osc('square', hz(m - 12), t, d, f, 5); };
+  const pluck = (t, m, d, v, cut) => { const e = env(t, v, .003, d, duck), f = F('lowpass', cut, 2, e); e.connect(echo); osc('sawtooth', hz(m), t, d, f, -7); osc('sawtooth', hz(m), t, d, f, 7); };
+  const vox = (t, m, d, v, ah) => {                     // 사람 목소리 느낌의 "오/아" (가사 있는 노래는 아님)
+    const e = env(t, v, .015, d, duck); e.connect(echo);
+    for (const [f, q, g] of ah ? [[760,7,1.6],[1220,8,1.1],[2600,9,.5]] : [[430,7,1.8],[820,8,1],[2500,9,.3]]) { const b = F('bandpass', f, q, G(g, e)); osc('sawtooth', hz(m), t, d, b, 6).frequency.exponentialRampToValueAtTime(hz(m) * .985, t + d); }
+  };
+  const pad = (t, ch, d, v) => { for (const m of ch) { const e = G(0, duck); e.gain.setValueAtTime(.0001, t); e.gain.linearRampToValueAtTime(v, t + .08); e.gain.setValueAtTime(v, t + d - .1); e.gain.linearRampToValueAtTime(.0001, t + d); osc('sawtooth', hz(m), t, d, F('lowpass', 2800, .7, e), m % 2 ? 9 : -9); } };
+
+  const ROOT = [40,40,36,38], CH = [[64,67,71],[64,67,71],[60,64,67],[62,66,69]];   // Em Em C D
+  const BASS = [[0,0],[3,0],[6,12],[8,0],[11,0],[14,7]], ARP = [0,2,1,2,0,2,1,3];
+  // 후렴 "불끈! 불끈! 낙지 싹둑!" [칸, 음, 길이]
+  const HOOK = [[0,76,.16],[2,76,.22],[6,79,.16],[8,76,.3],[12,74,.16],[14,71,.2]];
+  const HOOK2 = [[0,76,.16],[2,76,.22],[6,79,.16],[8,83,.3],[11,81,.14],[12,79,.14],[14,78,.24]];
+  return (n, t) => {
+    const bar = Math.floor(n / 16) % BARS, s = n % 16, r = ROOT[bar % 4], ch = CH[bar % 4], beat = s % 4 === 0;
+    const intro = bar < 8, verse = bar >= 8 && bar < 24, build = bar >= 24 && bar < 32, brk = bar >= 48 && bar < 56, drop = (bar >= 32 && bar < 48) || bar >= 56;
+    const late = bar === 31 || bar === 55;              // 후렴 직전 한 박자 비우기
+    if (late && s >= 12) { if (s === 12 || s === 14) snipHit(t); return; }
+    if (beat && (drop || verse || (intro && bar >= 4) || (build && bar < 30))) kick(t);
+    if ((drop || verse) && s % 8 === 4) clap(t);
+    if ((drop || (verse && bar >= 12)) && s % 4 === 2) hiss(t, .06, .5, 'highpass', 7500, 1);
+    if (drop && s % 2) hiss(t, .03, .22, 'highpass', 9500, 1);
+    if (verse || drop) for (const [k, up] of BASS) if (k === s) bass(t, r + up, k === 8 ? .3 : .2, drop ? 1.5 : .8);
+    if (intro || build) { pluck(t, [...ch, ch[0] + 12][ARP[s % 8]], .16, .3, 900 + (bar % 8) * 330 + s * 15); if (s % 2 === 0 && Math.random() < .5) hiss(t + Math.random() * .05, .02, .09, 'highpass', 5000, 1); }   // 지글지글
+    if (verse) {
+      if (bar >= 16 && s % 8 === 6) pluck(t, ch[(bar + s) % 3] + 12, .18, .3, 4000);
+      if (bar % 4 === 3 && (s === 8 || s === 11 || s === 14)) vox(t, [71,74,76][(s - 8) / 3], .17, .7, s === 14);
+      if (bar % 2 === 1 && s === 15) snipHit(t);
+    }
+    if (build) { if (s === 0) pad(t, ch, STEP * 16, .09 + (bar - 24) * .012); if (bar >= 30 ? s % (bar === 31 ? 1 : 2) === 0 : bar >= 28 && beat) clap(t, .22 + s * .012); }
+    if (drop) {
+      if (s === 0) pad(t, ch, STEP * 16, .11);
+      for (const [k, m, d] of bar % 4 === 3 ? HOOK2 : HOOK) if (k === s) { pluck(t, m, d + .05, .42, 7500); if (bar >= 40) vox(t, m - 12, d, .6, k > 6); }
+      if (bar % 2 === 1 && s === 10) snipHit(t);
+      if (n % 256 === 0) hiss(t, 1.3, .3, 'highpass', 4500, .7);
+    }
+    if (brk) {                                          // 발 구르기, 박수, 목소리만
+      if (s === 0 || s === 6 || s === 8) kick(t);
+      if (s === 4 || s === 12 || (bar % 2 && s === 14)) clap(t, .6);
+      for (const [k, m, d] of bar % 4 === 3 ? HOOK2 : HOOK) if (k === s) { vox(t, m - 12, d + .06, 1, k > 6); if (bar >= 52) vox(t, m - 5, d + .06, .5, true); }
+      if (bar >= 54 && s % 2 === 0) clap(t, .2 + s * .015);
+    }
+  };
+}
+let music = 0;
+function playMusic() {               // 화면을 처음 누른 뒤부터 계속 이어짐
+  if (muted || !ac || music) return;
+  const out = ac.createGain(); out.gain.value = .32; out.connect(ac.destination);
+  const play = band(ac, out); let n = 0, next = ac.currentTime + .1;
+  const timer = setInterval(() => {
+    if (ac.state !== 'running') return;
+    if (next < ac.currentTime) next = ac.currentTime + .05;
+    while (next < ac.currentTime + .35) { play(n++, next); next += STEP; }
+  }, 60);
+  music = { stop() { clearInterval(timer); out.disconnect(); music = 0; } };
+}
+for (const e of ['pointerup', 'click']) addEventListener(e, () => { if (!muted) { audio(); playMusic(); } });
 const snip = n => { tone(2600, 900, .05, 'square', .12); tone(3400, 1500, .05, 'square', .1, .05); tone(420 + Math.min(n, 24) * 22, 640 + Math.min(n, 24) * 30, .14, 'triangle', .25, .07); };
 const boo = () => { tone(330, 80, .5, 'sawtooth', .16); tone(240, 60, .6, 'square', .08, .06); };
 
@@ -297,7 +385,7 @@ function nextLeg(t, delay) {
 function startGame() {
   if (g.state === 'run' || g.state === 'fail') return;
   audio();
-  Object.assign(g, { cuts:0, falling:[], pan:[], bits:[], back:null, pop:null, shake:0 });
+  Object.assign(g, { cuts:0, taps:[], falling:[], pan:[], bits:[], back:null, pop:null, shake:0 });
   $('stage').textContent = '0단계'; $('hint').style.visibility = '';
   ticket = me ? api('start', { token:me.token }) : null;
   show('game'); nextLeg(performance.now(), 900);
@@ -307,6 +395,7 @@ function tap(t) {
   g.snapAt = t;
   const off = (zoneX(t) - W / 2) * g.leg.dir;        // 양수면 아직 덜 옴, 음수면 지나감
   if (Math.abs(off) > g.leg.z / 2 + 2) return fail(t, off > 0 ? '너무 빨랐어요!' : '조금 늦었어요!');
+  g.taps.push(Math.round((t - g.leg.t0) * 10) / 10);   // 서버가 기록을 다시 계산해 볼 때 씀
   g.cuts++; $('stage').textContent = g.cuts + '단계'; if (g.cuts >= 3) $('hint').style.visibility = 'hidden';
   const L = g.leg, perfect = Math.abs(off) < L.z * .16, zx = zoneX(t);
   g.falling.push({ x:zx - L.dir * MID / 2, y:cutY(), dir:L.dir, vx:-L.dir * 40, vy:-170, r:0, vr:-L.dir * 3, t });
@@ -328,8 +417,8 @@ async function gameOver() {
   set(cuts + '단계', me ? '…' : '-', me ? '…' : '-'); $('overMe').textContent = ''; msg('overList', '기록을 불러오는 중…');
   if (!me) return drawBoard('over', await api('board'));
   const s = await ticket;
-  let r = s.ok ? await api('finish', { token:me.token, gameId:s.gameId, stage:cuts }) : s;
-  if (r.code === 'NET' && s.ok) r = await api('finish', { token:me.token, gameId:s.gameId, stage:cuts });
+  let r = s.ok ? await api('finish', { token:me.token, gameId:s.gameId, stage:cuts, taps:g.taps }) : s;
+  if (r.code === 'NET' && s.ok) r = await api('finish', { token:me.token, gameId:s.gameId, stage:cuts, taps:g.taps });
   if (r.code === 'NO_PLAYER') { forget(); $('err').textContent = '등록 정보가 없어요. 다시 등록해 주세요.'; return; }
   if (screen !== 'over') return;
   if (!r.ok) {
@@ -337,18 +426,21 @@ async function gameOver() {
     return drawBoard('over', await api('board', { token:me.token }));
   }
   set(cuts + '단계', r.me.rank ? r.me.rank + '위' : '-', r.me.best + '단계');
+  const won = PRIZES.find(p => cuts >= p[0]);
+  if (won) $('why').textContent = `${won[1]} 상품권 달성! SNS에 공유하고 직원에게 보여주세요.`;
   result.rank = r.me.best === cuts ? r.me.rank : 0;       // 최고 기록을 낸 판에만 순위를 사진에 넣음
   drawBoard('over', r);
 }
 $('cv').addEventListener('pointerdown', e => { e.preventDefault(); tap(e.timeStamp || performance.now()); });
 addEventListener('keydown', e => { if (e.code === 'Space' && screen === 'game') { e.preventDefault(); if (!e.repeat) tap(e.timeStamp || performance.now()); } });
 document.addEventListener('visibilitychange', () => {    // 전화가 오거나 화면을 벗어났다 오면 그 다리부터 다시
+  if (ac) document.hidden ? ac.suspend() : ac.resume();
   if (document.hidden) { if (g.state === 'run') g.state = 'pause'; }
   else if (g.state === 'pause') nextLeg(performance.now(), 1200);
 });
 
 /* ---------- 그림 ---------- */
-const INK = '#2a1b17', SKIN = '#f6bfa6', SKIN2 = '#e79a80', CREAM = '#fff5e8', YEL = '#ffd23f';
+const INK = '#2a1b17', SKIN = '#14100e', SKIN2 = '#33241d', ORG = '#ea5413', COOKED = '#f39a5c', CREAM = '#fff5e8', YEL = '#ffd23f';
 const cv = $('cv'), cx = cv.getContext('2d'), bg = document.createElement('canvas');
 let H = 800, S = 1;
 const cutY = () => H * .43;
@@ -372,7 +464,7 @@ function backdrop(c, w, h, k) {      // 아래로 갈수록 짙어지는 양념 
   });
 }
 const ell = (c,x,y,rx,ry,rot=0) => { c.beginPath(); c.ellipse(x,y,rx,ry,rot,0,7); };
-function paint(c, fill, lw = 4) { c.lineJoin = c.lineCap = 'round'; c.fillStyle = fill; c.fill(); if (lw) { c.strokeStyle = INK; c.lineWidth = lw; c.stroke(); } }
+function paint(c, fill, lw = 4, line = INK) { c.lineJoin = c.lineCap = 'round'; c.fillStyle = fill; c.fill(); if (lw) { c.strokeStyle = line; c.lineWidth = lw; c.stroke(); } }
 
 /* 다리: u는 끝(0)부터 몸통 쪽(LEG)까지의 거리 */
 const half = u => 6 + 21 * Math.pow(Math.max(0, u) / LEG, .75);
@@ -387,7 +479,7 @@ function legPath(c, a, b, tx, dir, y, t) {
   c.closePath();
 }
 function drawLeg(c, a, b, tx, dir, y, t, z) {
-  legPath(c, a, b, tx, dir, y, t); paint(c, SKIN, 7);
+  legPath(c, a, b, tx, dir, y, t); paint(c, SKIN, 9, CREAM);
   c.save(); legPath(c, a, b, tx, dir, y, t); c.fillStyle = SKIN; c.fill(); c.clip();
   c.fillStyle = SKIN2; c.beginPath(); c.moveTo(tx + dir * a, y + 60);
   for (let u = a; u <= b + 9; u += 9) c.lineTo(tx + dir * u, y + sway(u,t) + half(u) * .3);
@@ -395,59 +487,32 @@ function drawLeg(c, a, b, tx, dir, y, t, z) {
   if (z) {
     const x = tx + dir * MID; c.fillStyle = YEL; c.fillRect(x - z/2, y - 40, z, 80);
     c.fillStyle = '#f2b400'; c.fillRect(x - z/2, y + 5, z, 40);
-    c.fillStyle = INK; c.fillRect(x - z/2 - 2, y - 40, 3, 80); c.fillRect(x + z/2 - 1, y - 40, 3, 80);
+    c.fillStyle = CREAM; c.fillRect(x - z/2 - 2, y - 40, 3, 80); c.fillRect(x + z/2 - 1, y - 40, 3, 80);
   }
   for (let u = 12; u < b; u += 9 + half(u) * .75) if (u > a + 4) {
     const h = half(u), X = tx + dir * u, Y = y + sway(u,t) + h * .52;
-    ell(c, X, Y, h * .34, h * .3); c.fillStyle = CREAM; c.fill();
-    ell(c, X, Y, h * .13, h * .11); c.fillStyle = SKIN2; c.fill();
+    ell(c, X, Y, h * .34, h * .3); c.fillStyle = ORG; c.fill();
+    ell(c, X, Y, h * .13, h * .11); c.fillStyle = YEL; c.fill();
   }
   c.restore();
 }
-function face(c, mood, t) {
-  c.fillStyle = INK; c.strokeStyle = INK; c.lineWidth = 5; c.lineCap = c.lineJoin = 'round';
-  if (mood === 'ouch') {
-    for (const s of [-1,1]) { c.beginPath(); c.moveTo(s*26,-9); c.lineTo(s*12,0); c.lineTo(s*26,9); c.stroke(); }
-    ell(c,0,20,8,10); c.fill();
-  } else {
-    const blink = t % 2600 < 110 ? .12 : 1;
-    for (const s of [-1,1]) {
-      ell(c,s*18,0,11,12*blink); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 3.5; c.stroke();
-      ell(c,s*18 + 1,1,5.5,6.5*blink); c.fillStyle = INK; c.fill();
-      c.lineWidth = 6; c.beginPath(); c.moveTo(s*31,-21); c.lineTo(s*9,-14); c.stroke();
-    }
-    if (mood === 'tease') {
-      c.lineWidth = 4; c.beginPath(); c.arc(0,16,13,.1,Math.PI - .1); c.closePath(); c.fill();
-      c.beginPath(); c.roundRect(-7,24,14,20,7); paint(c,'#ff6b81',3);
-    } else { c.lineWidth = 4.5; c.beginPath(); c.arc(0,14,11,.25,Math.PI - .25); c.stroke(); }
-  }
-  c.globalAlpha = .55; c.fillStyle = '#ef6a5a'; for (const s of [-1,1]) { ell(c,s*36,14,8,5); c.fill(); } c.globalAlpha = 1;
-}
-function head(c, mood, t) {        // 머리 중심이 (0,0)
-  c.beginPath(); c.moveTo(-44,26); c.bezierCurveTo(-66,-40,-46,-112,0,-112); c.bezierCurveTo(46,-112,66,-40,44,26);
-  c.bezierCurveTo(30,46,-30,46,-44,26); c.closePath(); paint(c, SKIN, 5);
-  c.save(); c.clip(); c.fillStyle = '#fbd9c8'; ell(c,-20,-78,13,22,.35); c.fill();
-  c.fillStyle = YEL; c.fillRect(-80,-49,160,24);
-  c.strokeStyle = INK; c.lineWidth = 3.5; c.strokeRect(-80,-49,160,24);
-  c.fillStyle = INK; c.font = '20px "Black Han Sans",sans-serif'; c.textAlign = 'center'; c.fillText('불끈!',2,-29.5); c.restore();
-  face(c, mood, t);
-}
-function arm(c, pts, w, col = SKIN) {
+/* 불끈낙지 붓글씨 낙지(브랜드 로고 그림). 빨간 바탕에서 잘 보이게 크림색 테두리만 둘렀습니다. */
+const art = document.createElement('canvas'), logo = new Image();
+const logoReady = new Promise(res => { logo.onload = () => {
+  const w = art.width = 1060, h = art.height = 860, c = art.getContext('2d');
+  for (let i = 0; i < 32; i++) c.drawImage(logo, 30 + Math.cos(i * .19635) * 15, 30 + Math.sin(i * .19635) * 15, 1000, 800);
+  c.globalCompositeOperation = 'source-in'; c.fillStyle = CREAM; c.fillRect(0,0,w,h);
+  c.globalCompositeOperation = 'source-over'; c.drawImage(logo, 30, 30, 1000, 800); res();
+}; logo.onerror = res; });
+logo.src = 'logo.svg';
+function octo(c, w) { if (art.width > 999) c.drawImage(art, -w / 2, -w * .4057, w, w * .8113); }   // 가운데가 (0,0)
+function arm(c, pts, w, col = COOKED) {
   const go = () => { c.beginPath(); c.moveTo(pts[0],pts[1]); for (let i = 2; i < pts.length; i += 4) c.quadraticCurveTo(pts[i],pts[i+1],pts[i+2],pts[i+3]); };
   c.lineCap = c.lineJoin = 'round'; go(); c.strokeStyle = INK; c.lineWidth = w + 9; c.stroke(); go(); c.strokeStyle = col; c.lineWidth = w; c.stroke();
 }
 function hero(c, x, y, s, t) {     // 메인 화면의 불끈 낙지
   const b = calm ? 0 : Math.sin(t * .004), f = calm ? 0 : Math.max(0, Math.sin(t * .008));
-  c.save(); c.translate(x, y + b * 3); c.scale(s, s);
-  for (const k of [-1,1]) {
-    arm(c, [k*16,30, k*20,64, k*(38 + b*4),62], 17);
-    arm(c, [k*28,28, k*52,66, k*(82 - b*4),50, k*92,44, k*88,34], 17);
-    arm(c, [k*38,18, k*74,38, k*104,6, k*(120),-22, k*(96 - f*4),-44, k*86,-54, k*78,-44], 19);
-    ell(c, k*86, 6 - f*5, 21 + f*5, 17 + f*6, -k*.6); paint(c, SKIN, 4.5);        // 불끈 알통
-    c.strokeStyle = '#fff'; c.lineWidth = 5; c.beginPath();                         // 힘 표시
-    c.moveTo(k*128,-52); c.lineTo(k*142,-64); c.moveTo(k*134,-32); c.lineTo(k*152,-34); c.stroke();
-  }
-  head(c, 'happy', t); c.restore();
+  c.save(); c.translate(x, y - 22 * s + b * 3); c.rotate(b * .03); c.scale(s * (1 + f * .05), s * (1 + f * .05)); octo(c, 258); c.restore();
 }
 function scissors(c, x, y, a) {    // (x,y)는 가위 축, a는 벌어진 각도
   c.save(); c.translate(x,y);
@@ -487,7 +552,10 @@ function drop(f) {
   if (g.pan.length > 56) g.pan.shift();
   for (let i = 0; i < 6; i++) g.bits.push({ x:f.x, y:panY(), vx:(Math.random() - .5) * 240, vy:-120 - Math.random() * 160, t:performance.now(), r:3 + Math.random() * 3, red:true });
 }
-function peek(c, x, y, dir, mood, t) { c.save(); c.translate(x, y); c.rotate(-dir * .22); head(c, mood, t); c.restore(); }
+function peek(c, x, y, dir, mood, t) {   // 다리 끝에 매달린 낙지: 잘리면 부르르, 실패하면 들썩들썩
+  c.save(); c.translate(x, y - 14 - (mood === 'tease' && !calm ? Math.abs(Math.sin(t * .012)) * 22 : 0));
+  c.rotate(-dir * .12 + (mood === 'ouch' && !calm ? Math.sin(t * .06) * .16 : 0)); octo(c, 200); c.restore();
+}
 
 let last = 0;
 function frame(now) {
@@ -537,7 +605,7 @@ function frame(now) {
 }
 
 /* ---------- 공유하기 ---------- */
-const TAGS = '#불끈낙지 #불끈낙지보쌈';
+const SHOP = '불끈낙지보쌈 송정점', CALL = '게임하고 상품 더 받아가자!';
 let photo = null, cardUrl = '';
 function drawCard() {              // 1080x1350 게시물 사진
   const k = document.createElement('canvas'); k.width = 1080; k.height = 1350;
@@ -549,18 +617,20 @@ function drawCard() {              // 1080x1350 게시물 사진
     if (stroke) { c.strokeStyle = INK; c.lineWidth = stroke; c.strokeText(text,540,y); }
     c.fillStyle = fill; c.fillText(text,540,y);
   };
-  put('불끈! 낙지 자르기', 150, 116, '#fff', undefined, 22);
-  hero(c, 540, 500, 2.5, 1200);
+  put(SHOP, 118, 84, YEL, undefined, 16);
+  put('불끈! 낙지 자르기', 232, 92, '#fff', undefined, 18);
+  c.save(); c.translate(540, 470); octo(c, 520); c.restore();
   c.beginPath(); c.roundRect(70,680,940,440,48); paint(c, CREAM, 12);
   put(result.nick ? `${result.nick}님의 기록` : '내 기록', 775, 56, INK);
   put(result.cuts + '단계', 960, 190, '#c8102e');
   put(result.rank ? `지금 ${result.rank}위!` : '나보다 많이 자를 수 있어?', 1070, 66, INK);
-  put(TAGS, 1215, 62, YEL); put('불끈낙지보쌈', 1295, 44, '#fff');
+  put(CALL, 1262, 84, YEL, undefined, 18);
   return k;
 }
 $('share').onclick = async () => {
   photo = null; saved = false; $('shareTip').textContent = '사진을 만드는 중…'; $('shareBox').classList.add('on');
-  try { await document.fonts.load('60px "Black Han Sans"', TAGS + '불끈! 낙지 자르기 내 님의 기록 단계 지금 위 나보다 많이 자를 수 있어? 0123456789' + (result.nick || '')); } catch {}
+  try { await document.fonts.load('60px "Black Han Sans"', SHOP + CALL + '불끈! 낙지 자르기 내 님의 기록 단계 지금 위 나보다 많이 자를 수 있어? 0123456789' + (result.nick || '')); } catch {}
+  await logoReady;
   drawCard().toBlob(b => {
     if (!b) { $('shareTip').textContent = '사진을 만들지 못했어요. 다시 해주세요.'; return; }
     photo = new File([b], 'bulkkeun-nakji.png', { type:'image/png' });
