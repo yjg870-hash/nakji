@@ -322,8 +322,8 @@ function tone(f0, f1, dur, type, vol, at = 0) {
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
   o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur);
 }
-/* ---------- 배경음: "불끈" (2분, 직접 만든 곡. 파일 없이 소리를 바로 만들어 냅니다) ---------- */
-const BPM = 128, STEP = 60 / BPM / 4, BARS = 64;       // 64마디 = 딱 2분
+/* ---------- 노래: "불끈" (2분, song.mp3). 아래 악보는 노래 파일을 못 받았을 때 쓰는 반주입니다 ---------- */
+const BPM = 144, STEP = 60 / BPM / 4, BARS = 72;       // 72마디 = 딱 2분
 function band(ac, out) {                                // 악기 준비. 돌려주는 함수가 16분음표 하나씩 연주
   const G = (v, to) => { const n = ac.createGain(); n.gain.value = v; n.connect(to); return n; };
   const F = (type, f, q, to) => { const n = ac.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; n.connect(to); return n; };
@@ -349,51 +349,64 @@ function band(ac, out) {                                // 악기 준비. 돌려
 
   const ROOT = [40,40,36,38], CH = [[64,67,71],[64,67,71],[60,64,67],[62,66,69]];   // Em Em C D
   const BASS = [[0,0],[3,0],[6,12],[8,0],[11,0],[14,7]], ARP = [0,2,1,2,0,2,1,3];
-  // 후렴 "불끈! 불끈! 낙지 싹둑!" [칸, 음, 길이]
-  const HOOK = [[0,76,.16],[2,76,.22],[6,79,.16],[8,76,.3],[12,74,.16],[14,71,.2]];
-  const HOOK2 = [[0,76,.16],[2,76,.22],[6,79,.16],[8,83,.3],[11,81,.14],[12,79,.14],[14,78,.24]];
+  const RIFF = [[[0,76,.1],[3,79,.1],[6,83,.16],[10,79,.1],[13,76,.1]],[[0,83,.1],[3,81,.1],[6,79,.16]],[[0,79,.1],[3,76,.1],[6,72,.16],[10,76,.1],[13,79,.1]],[[0,81,.1],[2,78,.1],[4,74,.1],[6,78,.16],[10,81,.1],[12,83,.2]]];
+  const tom = (t, f) => osc('sine', f, t, .2, env(t, .5, .002, .2, drums)).frequency.exponentialRampToValueAtTime(f * .5, t + .18);
+  const stab = (t, ch, d, v) => { for (const m of ch) pluck(t, m + 12, d, v, 5200); };
+  const has = (b, a, z) => b >= a && b < z;
   return (n, t) => {
-    const bar = Math.floor(n / 16) % BARS, s = n % 16, r = ROOT[bar % 4], ch = CH[bar % 4], beat = s % 4 === 0;
-    const intro = bar < 8, verse = bar >= 8 && bar < 24, build = bar >= 24 && bar < 32, brk = bar >= 48 && bar < 56, drop = (bar >= 32 && bar < 48) || bar >= 56;
-    const late = bar === 31 || bar === 55;              // 후렴 직전 한 박자 비우기
-    if (late && s >= 12) { if (s === 12 || s === 14) snipHit(t); return; }
-    if (beat && (drop || verse || (intro && bar >= 4) || (build && bar < 30))) kick(t);
-    if ((drop || verse) && s % 8 === 4) clap(t);
-    if ((drop || (verse && bar >= 12)) && s % 4 === 2) hiss(t, .06, .5, 'highpass', 7500, 1);
-    if (drop && s % 2) hiss(t, .03, .22, 'highpass', 9500, 1);
-    if (verse || drop) for (const [k, up] of BASS) if (k === s) bass(t, r + up, k === 8 ? .3 : .2, drop ? 1.5 : .8);
-    if (intro || build) { pluck(t, [...ch, ch[0] + 12][ARP[s % 8]], .16, .3, 900 + (bar % 8) * 330 + s * 15); if (s % 2 === 0 && Math.random() < .5) hiss(t + Math.random() * .05, .02, .09, 'highpass', 5000, 1); }   // 지글지글
-    if (verse) {
-      if (bar >= 16 && s % 8 === 6) pluck(t, ch[(bar + s) % 3] + 12, .18, .3, 4000);
-      if (bar % 4 === 3 && (s === 8 || s === 11 || s === 14)) vox(t, [71,74,76][(s - 8) / 3], .17, .7, s === 14);
-      if (bar % 2 === 1 && s === 15) snipHit(t);
+    const bar = Math.floor(n / 16), s = n % 16, r = ROOT[bar % 4], ch = CH[bar % 4];
+    const intro = bar < 4, v1 = has(bar, 4, 20), pre = has(bar, 20, 28), v2 = has(bar, 44, 52), brk = has(bar, 52, 60), cho = has(bar, 28, 44) || bar >= 60;
+    const fill = [3, 19, 43, 51].includes(bar), stop = bar === 27 || bar === 59, end = bar === 71;
+    if (end && s >= 6) { if (s === 6 || s === 8) { kick(t); stab(t, CH[0], .3, .3); } if (s === 12 || s === 13) snipHit(t); return; }
+    if (stop && s >= 10) { if (s === 12 || s === 14) snipHit(t); return; }
+    // 북: 네 박자 쿵쿵, 박수, 촘촘한 하이햇
+    if (s % 4 === 0 && !(pre && bar >= 26)) kick(t);
+    if (cho && (s === 14 && bar % 2)) kick(t);
+    if (s % 8 === 4 && !pre) clap(t, cho || brk ? .6 : .45);
+    if (s % 4 === 2 && !intro) hiss(t, .07, cho ? .6 : .45, 'highpass', 7500, 1);
+    if ((cho || v2 || bar >= 12 && v1) && s % 2) hiss(t, .025, .24, 'highpass', 9500, 1);
+    if (cho && s % 4 !== 0) hiss(t, .02, .16, 'highpass', 5500, 1);                       // 탬버린
+    if (fill && s >= 8) { clap(t, .18 + (s - 8) * .035); if (s % 2 === 0) tom(t, 260 - (s - 8) * 18); }
+    if (pre) { const k = bar - 20; if (k < 4 ? s % 4 === 0 : k < 6 ? s % 2 === 0 : true) clap(t, .14 + k * .025 + s * .006); hiss(t, .1, .02 + (k * 16 + s) * .0022, 'bandpass', 600 + (k * 16 + s) * 55, 1.2); }
+    if ([4, 28, 36, 44, 60].includes(bar) && s === 0) hiss(t, 1.3, .38, 'highpass', 4500, .7);
+    // 저음: 엇박으로 통통 튀게
+    if (v1 || v2 || cho) { if (s % 4 === 2) bass(t, r + 12, .13, cho ? 1.6 : 1); if (s % 4 === 3 && (cho || v2)) bass(t, r + 12, .09, 1.1); if (s === 0) bass(t, r, .13, 1); if (s === 14 && bar % 2) bass(t, r + 19, .1, 1.4); }
+    if (pre && bar < 26 && s % 2 === 0) bass(t, r + 12, .1, .5 + (bar - 20) * .15);
+    if (brk && [0, 3, 6, 10].includes(s)) bass(t, r + 12, .14, 1.3);
+    // 반주
+    if (intro) { pluck(t, [...ch, ch[0] + 12][ARP[s % 8]] + 12, .1, .26, 1500 + n * 80); if (s === 0) stab(t, ch, .25, .16); }
+    if (v1 && [3, 6, 11, 14].includes(s)) stab(t, ch, .08, bar < 12 ? .07 : .1);
+    if (v2 && [2, 6, 10, 14].includes(s)) stab(t, ch, .07, .11);
+    if (pre) { pluck(t, [...ch, ch[0] + 12][ARP[s % 8]] + 12, .1, .16, 1200 + (bar - 20) * 700); if (s === 0) pad(t, ch, STEP * 16, .05 + (bar - 20) * .008); }
+    if (cho) {
+      if (s === 0) pad(t, ch, STEP * 16, .085);
+      if ([0, 3, 6, 10, 12, 14].includes(s)) stab(t, ch, .1, .1);
+      for (const [k, m, d] of RIFF[bar % 4]) if (k === s) pluck(t, m + 12, d, .2, 8000);
+      if (bar % 4 === 1 && s === 14 || bar % 4 === 1 && s === 12) snipHit(t);
     }
-    if (build) { if (s === 0) pad(t, ch, STEP * 16, .09 + (bar - 24) * .012); if (bar >= 30 ? s % (bar === 31 ? 1 : 2) === 0 : bar >= 28 && beat) clap(t, .22 + s * .012); }
-    if (drop) {
-      if (s === 0) pad(t, ch, STEP * 16, .11);
-      for (const [k, m, d] of bar % 4 === 3 ? HOOK2 : HOOK) if (k === s) { pluck(t, m, d + .05, .42, 7500); if (bar >= 40) vox(t, m - 12, d, .6, k > 6); }
-      if (bar % 2 === 1 && s === 10) snipHit(t);
-      if (n % 256 === 0) hiss(t, 1.3, .3, 'highpass', 4500, .7);
-    }
-    if (brk) {                                          // 발 구르기, 박수, 목소리만
-      if (s === 0 || s === 6 || s === 8) kick(t);
-      if (s === 4 || s === 12 || (bar % 2 && s === 14)) clap(t, .6);
-      for (const [k, m, d] of bar % 4 === 3 ? HOOK2 : HOOK) if (k === s) { vox(t, m - 12, d + .06, 1, k > 6); if (bar >= 52) vox(t, m - 5, d + .06, .5, true); }
-      if (bar >= 54 && s % 2 === 0) clap(t, .2 + s * .015);
-    }
+    if (brk) { if ([0, 6].includes(s)) stab(t, ch, .1, .12); if (bar < 56 && bar % 2 && (s === 12 || s === 14)) clap(t, .75); if (bar >= 58) clap(t, .15 + s * .02); }
   };
+}
+let songBuf = null;
+const songFile = fetch('song.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+async function loadSong() {
+  try { return songBuf ??= await ac.decodeAudioData((await songFile).slice(0)); } catch { return null; }
 }
 let music = 0;
 function playMusic() {               // 화면을 처음 누른 뒤부터 계속 이어짐
   if (muted || !ac || music) return;
   const out = ac.createGain(); out.gain.value = .32; out.connect(ac.destination);
-  const play = band(ac, out); let n = 0, next = ac.currentTime + .1;
-  const timer = setInterval(() => {
-    if (ac.state !== 'running') return;
-    if (next < ac.currentTime) next = ac.currentTime + .05;
-    while (next < ac.currentTime + .35) { play(n++, next); next += STEP; }
-  }, 60);
-  music = { stop() { clearInterval(timer); out.disconnect(); music = 0; } };
+  const me = music = { stop() { clearInterval(me.timer); try { me.src?.stop(); } catch {} out.disconnect(); music = 0; } };
+  loadSong().then(buf => {              // 노래(목소리 포함). 파일을 못 받으면 반주만 바로 만들어 연주
+    if (music !== me) return;
+    if (buf) { const s = me.src = ac.createBufferSource(); s.buffer = buf; s.loop = true; s.loopEnd = Math.min(120, buf.duration); s.connect(out); return s.start(); }
+    const play = band(ac, out); let n = 0, next = ac.currentTime + .1;
+    me.timer = setInterval(() => {
+      if (ac.state !== 'running') return;
+      if (next < ac.currentTime) next = ac.currentTime + .05;
+      while (next < ac.currentTime + .35) { play(n++ % (BARS * 16), next); next += STEP; }
+    }, 60);
+  });
 }
 for (const e of ['pointerup', 'click']) addEventListener(e, () => { if (!muted) { audio(); playMusic(); } });
 const snip = n => { tone(2600, 900, .05, 'square', .12); tone(3400, 1500, .05, 'square', .1, .05); tone(420 + Math.min(n, 24) * 22, 640 + Math.min(n, 24) * 30, .14, 'triangle', .25, .07); };
